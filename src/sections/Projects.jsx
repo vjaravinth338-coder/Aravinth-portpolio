@@ -1,0 +1,169 @@
+import { useState, useEffect } from "react"
+import Tilt from "react-parallax-tilt"
+import { motion, AnimatePresence } from "framer-motion"
+import { FaGithub } from "react-icons/fa"
+
+const projects = [
+  
+    {
+  title: "Gold Price Prediction",
+  desc: "Machine learning model to predict gold prices based on data analysis",
+  github: "https://github.com/joy-127/Gold-Price-Prediction",
+  tech: ["OpenCV", "NumPy", "Scikit-learn"],
+  details:
+    "A machine learning-based project developed to predict gold prices using historical data and analytical techniques. It involves data preprocessing, feature extraction, model training, and prediction evaluation. This project demonstrates practical knowledge in machine learning, computer vision concepts, and data-driven forecasting."
+},
+{
+  title: "File Integrity Checker",
+  desc: "Web app to verify file integrity using secure hash comparison",
+  github: "https://github.com/joy-127/File-Integrity-Checker",
+  tech: ["hashlib", "Flask"],
+  details:
+    "A Flask-based web application that checks file integrity by generating and comparing cryptographic hash values. It helps detect unauthorized changes in files and demonstrates core cybersecurity concepts such as hashing, file validation, and secure verification methods."
+},
+  {
+    title: "Doc-Genie",
+    desc: "AI-powered document processing solution",
+    github: "https://github.com/joy-127/Doc_Genie",
+    tech: ["Python", "Flask", "AI"],
+    details:
+      "An intelligent document processing system that leverages AI models to extract, analyze, and process text from various document formats. Features include automated data extraction, contextual understanding, and efficient information processing, enabling faster decision-making and streamlined workflows."
+  },
+  {
+    title: "Netflix Data Analysis",
+    desc: "Analyzed Netflix Movies & TV Shows dataset using Python",
+    github: "https://github.com/joy-127/Netflix-Data-Analytics-Dashboard.git",
+    tech: ["Python", "Pandas", "Power BI"],
+    details:
+      "Performed comprehensive data cleaning, exploratory data analysis (EDA), and advanced data visualization to uncover key trends and patterns. Developed an interactive Power BI dashboard to present insights effectively, enabling data-driven decision-making and actionable business recommendations."
+  }
+]
+
+const Projects = () => {
+  const [selected, setSelected] = useState(null)
+  const [stats, setStats] = useState({})
+
+  useEffect(() => {
+    projects.forEach(async (project) => {
+      try {
+        const repo = project.github.includes("github.com")
+          ? project.github.split("github.com/")[1].replace(".git", "")
+          : null
+
+        if (!repo) return
+
+        const res = await fetch(`https://api.github.com/repos/${repo}`)
+        const data = await res.json()
+
+        setStats((prev) => ({
+          ...prev,
+          [project.title]: data.stargazers_count
+        }))
+      } catch (err) {
+        console.log(err)
+      }
+    })
+  }, [])
+
+  return (
+    <section
+      id="projects"
+      className="py-24 bg-gray-950 text-white px-6 relative scroll-mt-24"
+    >
+      <div className="max-w-6xl mx-auto mb-16 text-center">
+        <h2 className="text-4xl md:text-5xl font-bold text-white">
+          Projects
+        </h2>
+
+        <motion.div
+          initial={{ width: 0 }}
+          whileInView={{ width: "80px" }}
+          transition={{ duration: 0.6 }}
+          className="h-[3px] bg-white/40 mt-3 mx-auto rounded"
+        />
+      </div>
+
+      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-10 max-w-6xl mx-auto">
+        {projects.map((p, i) => (
+          <motion.div
+            key={i}
+            whileHover={{ scale: 1.06, rotateY: 6 }}
+            transition={{ type: "spring", stiffness: 120 }}
+          >
+            <Tilt glareEnable glareMaxOpacity={0.2} scale={1.02}>
+              <div
+                onClick={() => setSelected(p)}
+                className="cursor-pointer p-6 rounded-2xl bg-white/5 backdrop-blur-xl border border-white/10 
+                hover:border-pink-500 hover:shadow-pink-500/30 hover:shadow-2xl 
+                transition-all duration-300 group"
+              >
+                <h3 className="text-xl font-semibold mb-2 group-hover:text-pink-400 transition">
+                  {p.title}
+                </h3>
+
+                <p className="text-gray-400 text-sm mb-4">{p.desc}</p>
+
+                <div className="flex flex-wrap gap-2 mb-4">
+                  {p.tech.map((t, idx) => (
+                    <span
+                      key={idx}
+                      className="text-xs bg-white/10 px-3 py-1 rounded-full border border-white/10"
+                    >
+                      {t}
+                    </span>
+                  ))}
+                </div>
+
+                
+              </div>
+            </Tilt>
+          </motion.div>
+        ))}
+      </div>
+
+      <AnimatePresence>
+        {selected && (
+          <motion.div
+            className="fixed inset-0 bg-black/80 backdrop-blur-sm flex justify-center items-center z-50 px-4"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+          >
+            <motion.div
+              initial={{ scale: 0.7, y: 50 }}
+              animate={{ scale: 1, y: 0 }}
+              exit={{ scale: 0.7 }}
+              className="bg-gradient-to-br from-gray-900 to-gray-800 p-8 rounded-3xl max-w-lg w-full relative border border-white/10 shadow-2xl"
+            >
+              <button
+                onClick={() => setSelected(null)}
+                className="absolute top-4 right-4 text-gray-400 hover:text-white text-lg"
+              >
+                ✖
+              </button>
+
+              <h3 className="text-2xl font-bold mb-4 text-pink-400">
+                {selected.title}
+              </h3>
+
+              <p className="text-gray-300 mb-6 leading-relaxed">
+                {selected.details}
+              </p>
+
+              <a
+                href={selected.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-center gap-2 bg-white/10 px-5 py-2 rounded-full hover:bg-pink-500 transition-all"
+              >
+                <FaGithub /> View Code
+              </a>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </section>
+  )
+}
+
+export default Projects
